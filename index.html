@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d23a1b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rechenlauf">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Rechenlauf</title>
+<style>
+/* VOICE: sportlich, freundlich, klar – Trainingsheft mit Adventsgeheimnis, kein Spielzeug
+   IDEA: ein Karo-Rechenheft, in das ein Adventskalender eingeklebt ist
+   PICTURE: 24 Türchen auf Karopapier, darunter die Spruch-Tafel, die sich Buchstabe für Buchstabe füllt
+   COLOUR and TYPE: Papierweiß + Karo-Blau, Tinte, Korrekturrot als Akzent, Gold für Buchstaben und Sterne; Avenir Next / Helvetica Neue (Mac-Standard)
+   LAYOUT: Einstufung, Kalender, Trainingsstationen untereinander; Aufgabenansicht eine ruhige Spalte */
+:root{color-scheme:light dark;
+--bg:light-dark(#fcfcf9,#12161d);--grid:light-dark(rgba(46,104,170,.15),rgba(130,165,220,.09));
+--ink:light-dark(#1a2440,#e9edf5);--mute:light-dark(#566078,#9aa4b8);--card:light-dark(#ffffff,#1b212b);
+--line:light-dark(#1a2440,#aeb9cf);--red:light-dark(#d23a1b,#ff6d4d);--blue:light-dark(#1f5fb4,#7fb0ff);
+--gold:#e5a200;--ok:light-dark(#1d7a46,#5fd18e);--warn:light-dark(#b86e00,#ffb547);--sh:light-dark(rgba(26,36,64,.13),rgba(0,0,0,.45));--off:light-dark(#d5d9e2,#3a4252)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3{font-family:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}h2{font-size:clamp(24px,3.4vw,32px);font-weight:700}h3{font-size:18px;font-weight:700}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}.wrap{max-width:1120px;margin:0 auto}
+p{margin:.3em 0}.meta{color:var(--mute);font-size:14px}.lead{font-size:18px;max-width:62ch}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.nav a{color:var(--ink);font-weight:700;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none}
+.box{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:4px 4px 0 var(--sh)}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}.btn.ghost{background:transparent;border-color:transparent;text-decoration:underline}
+.btn:focus-visible,input:focus-visible,summary:focus-visible,.door:focus-visible,.nav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.cal{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:8px}.cal>div{flex:1 1 340px}
+.cal.need{border-color:var(--red);border-width:3px}
+.sec{margin-top:44px}.sec>h2{margin-bottom:6px}
+/* Adventskalender */
+.board{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 22px}.word{display:flex;gap:4px}
+.board span{display:grid;place-items:center;width:34px;height:42px;border:2px solid var(--line);border-radius:6px;background:var(--card);font:800 22px/1 "Avenir Next","Helvetica Neue",sans-serif}
+.board span.on{border-color:var(--gold);color:var(--ink);background:light-dark(#fff6dc,#3a3010)}.board span.p{border:0;background:none;width:auto}
+.doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.door{position:relative;aspect-ratio:1;border-radius:10px;border:2px solid var(--line);background:var(--red);color:#fff;font:800 clamp(22px,3.4vw,34px)/1 "Avenir Next","Helvetica Neue",sans-serif;cursor:pointer;display:grid;place-items:center;box-shadow:4px 4px 0 var(--sh);padding:0}
+.door small{position:absolute;left:8px;top:6px;font-size:13px;font-weight:700}
+.door.lock{background:transparent;color:var(--mute);border-style:dashed;box-shadow:none;cursor:default}
+.door.solved{background:var(--card);color:var(--gold)}.door.solved small{color:var(--mute)}
+.door.today{outline:4px solid var(--gold);outline-offset:2px}
+.door .lt{font-size:clamp(14px,2.2vw,20px);color:var(--mute);font-weight:600}
+/* Stationen */
+.warm{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin:18px 0 32px}.warm>div{flex:1 1 320px}
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.tracks h2{margin-bottom:14px;display:flex;align-items:center;gap:12px}.sym{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-size:30px;font-weight:800;line-height:1}.sym.dot{font-size:52px;padding-bottom:6px}
+.path{position:relative;list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.path::before{content:"";position:absolute;left:23px;top:20px;bottom:20px;border-left:3px dashed var(--line);opacity:.35}
+.lv{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start}
+.badge{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:18px}
+.lv.done .badge{background:var(--blue);border-color:var(--blue);color:#fff}
+.lv.lock .box{border-style:dashed;box-shadow:none;opacity:.62}
+.h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.ex{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{white-space:nowrap;font-size:20px;letter-spacing:2px;color:var(--off)}.st b{color:var(--gold);font-weight:400}
+.boss{margin-top:36px}.boss .box{background:var(--ink);color:var(--bg);border-color:var(--ink)}.boss .box .meta{color:inherit;opacity:.75}
+.boss .btn{border-color:var(--bg)}.boss .btn:not(.go){background:transparent;color:var(--bg)}
+details{margin-top:44px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details .box{margin-top:10px;display:grid;gap:12px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px}
+.field{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.field input{font:inherit;font-size:16px;flex:1 1 260px;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+/* Aufgabenansicht */
+.run{max-width:780px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.clockbox{text-align:right}.clock{font:800 clamp(42px,8vw,64px)/1 "Avenir Next","Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:8px;margin-top:8px}.dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.dots .ok{background:var(--ok);border-color:var(--ok)}.dots .bad{background:var(--red);border-color:var(--red)}.dots .now{border-color:var(--red);border-width:3px}
+.story{font-size:18px;max-width:60ch;margin:0 auto 6px;text-align:left}
+.task{text-align:center;padding:clamp(18px,4vw,32px)}
+.cells{font:600 clamp(26px,6.6vw,52px)/1.3 "Helvetica Neue",Helvetica,sans-serif;white-space:nowrap;overflow-x:auto;margin:12px 0 18px;padding-bottom:4px}
+.cells span{display:inline-block;width:.9em;text-align:center}.cells .o{width:1.15em;color:var(--red)}.cells .g{margin-left:.28em}
+.ans{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:flex-end}
+.ans label{display:grid;gap:4px;font-size:14px;color:var(--mute);text-align:left}
+.ans input{font:700 28px/1 "Helvetica Neue",Helvetica,sans-serif;width:9ch;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.ans input.rest{width:5ch}.ans .btn{min-height:54px}
+.fb{min-height:1.6em;font-weight:700;margin-top:14px}.fb.ok{color:var(--ok)}.fb.bad{color:var(--red)}
+.tbar{margin:0 0 16px}.track{position:relative;height:14px;border-radius:7px;background:var(--off);overflow:hidden}
+.fill{height:100%;width:0;background:var(--blue);border-radius:7px;transition:width .25s linear}.tbar.over .fill{background:var(--warn)}
+.turbo{position:absolute;top:0;bottom:0;left:80%;border-left:2px solid var(--bg)}
+.tbar .meta{margin-top:4px}.tbar.over .meta{color:var(--warn);font-weight:700}
+.tip{color:var(--mute);border-left:3px solid var(--red);padding-left:12px;margin:18px 0}
+.flash{animation:fl .5s ease-out}@keyframes fl{from{box-shadow:0 0 0 8px var(--ok)}to{box-shadow:4px 4px 0 var(--sh)}}
+.pop{animation:pp .7s cubic-bezier(.2,1.6,.4,1)}@keyframes pp{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.flash,.pop{animation:none}.fill{transition:none}}
+.big{font-size:clamp(48px,10vw,80px);font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0}
+.letter{display:inline-grid;place-items:center;min-width:110px;height:130px;padding:0 18px;border:4px solid var(--gold);border-radius:16px;background:var(--card);font:800 76px/1 "Avenir Next","Helvetica Neue",sans-serif;margin:10px 0}
+.medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.medal{text-align:center;padding:12px 8px}.medal .s{font-size:34px;line-height:1;color:var(--off)}.medal.on .s{color:var(--gold)}
+.medal b{display:block;margin-top:6px}.medal .meta{font-size:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--grid)}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;white-space:nowrap}
+.spark svg{width:100%;height:auto;max-height:150px;display:block}.res .box{margin-top:16px}
+.sheet{font-size:clamp(18px,3vw,23px);font-variant-numeric:tabular-nums;columns:2 260px;column-gap:40px;padding-left:1.6em;margin:18px 0}
+.sheet li{margin-bottom:18px;break-inside:avoid}.sheet .sol{visibility:hidden;color:var(--red);font-weight:700;white-space:nowrap}.sheet.show .sol{visibility:visible}
+/* Rechenblatt fürs iPad */
+.paperwrap{position:relative;margin:4px 0 14px;text-align:left}
+.bubble{position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:5;pointer-events:none;width:max-content;max-width:88%;text-align:center;
+background:var(--red);color:#fff;font:800 clamp(18px,2.6vw,22px)/1.25 "Avenir Next","Helvetica Neue",Helvetica,sans-serif;padding:14px 20px;border-radius:18px;box-shadow:4px 4px 0 var(--sh)}
+.bubble::after{content:"";position:absolute;left:28px;bottom:-14px;border:14px solid transparent;border-bottom:0;border-left:0;border-top-color:var(--red)}
+.btn.okb{background:var(--ok);border-color:var(--ok);color:#fff}.tool[data-t=red][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff!important}
+.bubble.ok{background:var(--ok)}.bubble.ok::after{border-top-color:var(--ok)}.bubble small{display:block;font-size:15px;font-weight:600;opacity:.92;margin-top:2px}
+.bubble.pop{animation:bb .6s cubic-bezier(.2,1.6,.4,1)}@keyframes bb{from{transform:translateX(-50%) scale(.3);opacity:0}to{transform:translateX(-50%);opacity:1}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
+.tool{min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.tool[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.paper{position:relative;height:clamp(340px,50vh,640px);border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;
+background-image:linear-gradient(rgba(46,104,170,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(46,104,170,.28) 1px,transparent 1px);background-size:32px 32px;
+touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.keys{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;margin:12px auto 0;max-width:640px}
+.keys button{min-height:52px;font:700 22px/1 "Helvetica Neue",Helvetica,sans-serif;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.ans input.act{border-color:var(--red);border-width:3px}
+.cheer{display:flex;gap:16px;align-items:flex-start;text-align:left;background:light-dark(#fff6dc,#3a3010);border:3px solid var(--gold);border-radius:16px;padding:16px 20px;margin:0 0 22px;box-shadow:4px 4px 0 var(--sh)}
+.cheer .cs{flex:none;width:52px;text-align:center;font-size:44px;line-height:1.1;color:var(--gold)}.cheer h2{margin-bottom:4px}.cheer .lead{font-weight:700;margin:4px 0}
+.way{max-width:100%;border:2px solid var(--line);border-radius:10px;background:#fff;display:block;margin:12px auto}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:10px}
+.gal figure{margin:0}.gal img{width:100%;border:2px solid var(--line);border-radius:8px;background:#fff;display:block}.gal figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+@media(max-width:600px){.keys{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:600px){.tracks{grid-template-columns:1fr}.doors{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.medal .meta{display:none}.clockbox{text-align:left}
+.board span{width:26px;height:34px;font-size:17px}.board{gap:6px 12px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--grid)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main id="app"><section class="band wrap"><h1>Rechenlauf</h1><p class="lead">Wird geladen …</p></section></main>
+<script>
+{
+const KEY='rechenlauf-v1',DEF='TOLL, DU BIST EIN RECHENPROFI!';
+const fresh=()=>({lv:{},sprint:{best:0,hist:[]},all:false,cal:null,streak:0,log:[],ipad:null,pw:null,adv:{phrase:DEF,solved:{},all:false}});
+let mem=fresh();
+try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);mem=Object.assign(fresh(),o);mem.adv=Object.assign(fresh().adv,o.adv||{})}}catch(e){}
+if(mem.cal&&!mem.cal.base){mem.cal.base={mul:mem.cal.mul,div:mem.cal.div};mem.cal.lvl={mul:1,div:1}}
+const detIpad=()=>navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse), (any-pointer:coarse)').matches;
+if(mem.ipad===null)mem.ipad=detIpad();
+/* Speichern; wird der Platz knapp, fallen zuerst die ältesten Rechenweg-Bilder weg */
+const save=()=>{for(let k=0;k<30;k++){try{localStorage.setItem(KEY,JSON.stringify(mem));return}catch(e){
+  const w=Object.entries(mem.adv.solved).filter(([,v])=>v.img).sort((a,b)=>(a[1].at||0)-(b[1].at||0));if(!w.length)return;delete w[0][1].img}}};
+const logIt=(t,secs,tg,ok,kind,pr)=>{(mem.log=mem.log||[]).push({at:Date.now(),k:kind,op:t.op,task:taskText(t),secs:Math.round(secs),tg,ok,pr:!!pr});if(mem.log.length>400)mem.log.shift()};
+const app=document.getElementById('app');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const dg=(n,lo=2)=>{let s='';for(let i=0;i<n;i++)s+=R(lo,9);return +s};
+const zq=n=>{const a=String(dg(n,1)).split('');a[R(1,n-2)]='0';return +a.join('')};
+const dv=(lo,hi,bad)=>{let d;do d=R(lo,hi);while(bad(d));return d};
+const mul=(a,b)=>({op:'mul',a,b,ans:a*b});
+const div=(d,q,r)=>({op:'div',a:d*q+r,b:d,q,r});
+const dvx=(a,b)=>({op:'div',a,b,q:Math.floor(a/b),r:a%b});
+const d4=()=>{const d=dv(13,97,d=>d%10==0||d==11);return div(d,Math.random()<.3?zq(3):dg(3,1),R(0,d-1))};
+const d5=()=>{const d=dv(112,489,d=>d%10==0);return div(d,R(21,399),R(0,d-1))};
+
+/* ---------- Einstufung: Rechenschritte & Zielzeiten ---------- */
+const len=n=>String(n).length;
+const units=t=>{if(t.op=='mul'){const nb=String(t.b).split('').filter(c=>c!='0').length;return len(t.a)*nb+(nb>1?len(t.ans)*(nb-1)*.5:0)}
+  const ld=len(t.b);return len(t.q)*(ld>1?3+4*ld:3)};/* pro Ergebnisziffer: 1-stellig 3, 2-stellig 11, 3-stellig 15 */
+const OH=6;/* Grundzeit in s: Ergebnis eingeben, kurz orientieren */
+const target=t=>mem.cal?Math.max(10,Math.round((OH+units(t)*mem.cal[t.op])/5)*5):0;
+
+/* ---------- Stationen ---------- */
+const L=[
+{id:'m1',track:'mul',name:'Zweistellig mal zweistellig',n:5,req:[],gen:()=>mul(dg(2),dg(2)),
+ tip:'Erst der Überschlag: 47 · 23 ist ungefähr 50 · 20 = 1000. So merkst du sofort, wenn dein Ergebnis nicht passen kann.'},
+{id:'m2',track:'mul',name:'Dreistellig mal zweistellig',n:5,req:['m1'],gen:()=>mul(dg(3,1),dg(2)),
+ tip:'Überträge klein und deutlich schreiben und nach dem Addieren gleich durchstreichen. Das spart das Suchen.'},
+{id:'m3',track:'mul',name:'Dreistellig mal dreistellig',n:4,req:['m2'],gen:()=>mul(dg(3,1),dg(3,1)),
+ tip:'Drei Zeilen untereinander, jede Zeile eine Stelle weiter eingerückt. Sauber in die Kästchen schreiben ist hier schon halbe Geschwindigkeit.'},
+{id:'m4',track:'mul',name:'Vierstellig mal dreistellig, mit Nullen',n:4,req:['m3'],gen:()=>mul(zq(4),Math.random()<.5?R(1,9)*100+R(1,9):dg(3,1)),
+ tip:'Vorsicht Null! Mal 0 ergibt nur eine Zeile aus Nullen. Du darfst sie weglassen, musst dann aber richtig einrücken.'},
+{id:'d1',track:'div',name:'Durch einstellige Zahl, ohne Rest',n:5,req:[],gen:()=>div(R(3,9),dg(3,1),0),
+ tip:'Der Rhythmus: Wie oft passt es? – Malnehmen – Abziehen – Nächste Ziffer runterholen. Immer gleich, wie ein Tanzschritt.'},
+{id:'d2',track:'div',name:'Durch einstellige Zahl, mit Rest und Nullen',n:5,req:['d1'],gen:()=>{const d=R(3,9);return div(d,zq(4),R(0,d-1))},
+ tip:'Passt der Divisor nicht hinein, kommt eine 0 ins Ergebnis. Die vergessene Null ist der häufigste Fehler überhaupt.'},
+{id:'d3',track:'div',name:'Durch freundliche zweistellige Zahlen',n:5,req:['d2'],gen:()=>{const d=pick([11,12,15,16,20,24,25,50]);return div(d,dg(3,1),R(0,d-1))},
+ tip:'Freundliche Teiler kennst du schon: 4 · 25 = 100 wie beim Geld, 4 · 15 = 60 wie die Viertelstunden einer Stunde.'},
+{id:'d4',track:'div',name:'Durch beliebige zweistellige Zahlen',n:4,req:['d3'],gen:d4,
+ tip:'Profi-Trick: Schreib dir zuerst die Vielfachen des Divisors an den Rand (1·, 2·, 3· …). Das kostet 30 Sekunden und spart danach viel Zeit.'},
+{id:'d5',track:'div',name:'Durch dreistellige Zahlen',n:4,req:['d4'],gen:d5,
+ tip:'Schätzen mit Überschlag: Bei 1845 : 312 fragst du einfach, wie oft 300 in 1800 passt.'},
+{id:'boss',track:'boss',name:'Endgegner: alles gemischt',n:5,req:['m3','d4'],
+ gen:i=>[()=>mul(dg(3,1),dg(3,1)),d4,()=>mul(zq(4),dg(3,1)),d5,()=>{const d=dv(23,89,d=>d%10==0);return div(d,zq(5),R(1,d-1))}][i%5](),
+ tip:'Probe-Tipp für die Division: Ergebnis · Divisor + Rest muss genau den Dividenden ergeben.'}];
+const byId={};const cnt={mul:0,div:0};
+L.forEach(l=>{byId[l.id]=l;l.no=l.track=='boss'?'★':++cnt[l.track]});
+const st=id=>mem.lv[id]||{};
+const open=l=>mem.all||l.req.every(id=>st(id).done);
+const lvLabel=l=>l.track=='boss'?'Endgegner':(l.track=='mul'?'Mal-':'Geteilt-')+'Station '+l.no;
+
+/* ---------- Adventskalender: Nordpol-Postamt ---------- */
+const DOORS=[
+[mul(24,36),'Briefe','Elfe Nuri sortiert im Nordpol-Postamt die Wunschzettel. Sie füllt {a} Säcke mit je {b} Briefen. Wie viele Briefe sind das zusammen?'],
+[dvx(852,6),'Lebkuchen pro Blech','Bäckerelf Pim hat {a} Lebkuchen gebacken und verteilt sie gleichmäßig auf {b} Bleche. Wie viele Lebkuchen liegen auf jedem Blech?'],
+[mul(47,28),'km','Rentier Bruno trainiert für den großen Flug. Jede Nacht fliegt er {a} km, und das {b} Nächte lang. Wie viele Kilometer sind das insgesamt?'],
+[dvx(1957,8),'volle Päckchen','Frau Frost, die Chefin vom Postamt, bündelt {a} Zuckerstangen zu Päckchen mit je {b} Stück. Wie viele volle Päckchen werden es, und wie viele Zuckerstangen bleiben übrig?'],
+[mul(136,58),'Plätzchen','Pims großer Ofen schafft {a} Plätzchen pro Blech. Heute backt er {b} Bleche. Wie viele Plätzchen duften jetzt in der Backstube?'],
+[dvx(4236,4),'Glöckchen pro Rentier','Für das Schlittengeschirr gibt es {a} Glöckchen. Sie werden gerecht auf die {b} Leitrentiere verteilt. Wie viele Glöckchen bimmeln an jedem?'],
+[mul(248,35),'Pakete','Der Probeschlitten nimmt jedes Mal {a} Pakete mit und fährt {b}-mal zum Lager. Wie viele Pakete hat er dann transportiert?'],
+[dvx(3750,25),'Kartons','Im Lager stehen {a} Kerzen. In einen Karton passen genau {b}. Wie viele Kartons werden voll?'],
+[mul(365,124),'Eisenbahnen','Die Spielzeugwerkstatt baut an allen {a} Tagen des Jahres jeweils {b} Holzeisenbahnen. Wie viele Eisenbahnen sind das in einem Jahr?'],
+[dvx(2000,12),'volle Tüten','Nuri füllt {a} Walnüsse in Tüten mit je {b} Nüssen. Wie viele volle Tüten bekommt sie, und wie viele Nüsse bleiben übrig?'],
+[mul(407,36),'Zimtsterne','In der Werkstatt arbeiten {a} Elfen. Zur Pause bekommt jede {b} Zimtsterne. Wie viele Zimtsterne muss Pim backen?'],
+[dvx(9576,24),'Sterne pro Tanne','Auf dem Dorfplatz stehen {b} Tannen. {a} Strohsterne sollen gerecht verteilt werden. Wie viele Sterne hängen an jeder Tanne?'],
+[mul(286,175),'cm','Frau Frost bestellt {a} Rollen Geschenkpapier. Jede Rolle ist {b} cm lang. Wie viele Zentimeter Papier sind das?'],
+[dvx(15000,48),'volle Bögen','Für die Weihnachtspost wurden {a} Briefmarken gedruckt. Auf einen Bogen passen {b} Marken. Wie viele volle Bögen gibt es, und wie viele Marken bleiben übrig?'],
+[mul(1384,47),'g','Ein voller Briefsack wiegt {a} g. Bruno zieht {b} Säcke auf einmal. Wie viel Gramm schleppt er?'],
+[dvx(27393,39),'volle Ketten','Für den großen Baum gibt es {a} Lämpchen. Jede Lichterkette bekommt {b} davon. Wie viele Ketten werden voll, und wie viele Lämpchen bleiben übrig?'],
+[mul(508,306),'m','Bruno fliegt Proberunden um den Nordpol. Eine Runde ist {a} m lang, er schafft {b} Runden. Wie viele Meter fliegt er?'],
+[dvx(52560,72),'Kisten','Pim packt {a} Lebkuchenherzen in große Kisten. In jede Kiste passen {b} Herzen. Wie viele Kisten braucht er?'],
+[mul(2406,125),'Perlen','Für jede der {a} Wichtelmützen braucht Nuri {b} Glitzerperlen. Wie viele Perlen sind das?'],
+[dvx(100221,52),'Briefe pro Woche','Frau Frost will {a} Antwortbriefe schreiben, jede Woche gleich viele, ein ganzes Jahr lang ({b} Wochen). Wie viele schafft sie pro Woche, und wie viele bleiben für Silvester übrig?'],
+[mul(3075,248),'Lämpchen','Eine Lichterkette auf dem Weihnachtsmarkt hat {a} Lämpchen. Es hängen {b} solche Ketten. Wie viele Lämpchen leuchten?'],
+[dvx(100059,85),'Teigrollen','Pim hat {a} g Plätzchenteig. Für eine Teigrolle braucht er {b} g. Wie viele Rollen kann er formen, und wie viel Gramm bleiben übrig?'],
+[mul(4728,365),'Wunschzettel','Jeden Tag kommen {a} Wunschzettel im Postamt an, ein ganzes Jahr lang ({b} Tage). Wie viele Wunschzettel sind das?'],
+[dvx(115776,48),'Geschenke pro Schlitten','Heiligabend! {a} Geschenke werden auf {b} Schlitten verteilt, alle gleich beladen. Wie viele Geschenke trägt jeder Schlitten? Schau dir das Ergebnis genau an …']];
+const ORDER=[7,15,1,20,11,4,23,9,17,2,13,24,6,19,10,3,21,14,8,22,5,12,18,16];
+const isL=c=>/\p{L}/u.test(c);
+function perm(seed){let h=7;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const a=[...Array(24).keys()];
+  for(let i=23;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const letters=()=>[...mem.adv.phrase].filter(isL);
+function chunk(door){const n=letters().length,c=perm(mem.adv.phrase)[door-1];const out=[];for(let i=Math.floor(c*n/24);i<Math.floor((c+1)*n/24);i++)out.push(i);return out}
+function revealed(){const s=new Set();Object.keys(mem.adv.solved).forEach(d=>chunk(+d).forEach(i=>s.add(i)));return s}
+/* Ein-Tages-Adventskalender: alle 24 Türchen an einem Tag, der Reihe nach – jedes gelöste Türchen öffnet das nächste */
+const nextDoor=()=>{for(let n=1;n<=24;n++)if(!mem.adv.solved[n])return n;return 25};
+const doorOpen=n=>mem.adv.all||!!mem.adv.solved[n]||n<=nextDoor();
+const advTotal=()=>Object.values(mem.adv.solved).reduce((a,x)=>a+(x.secs||0),0);
+const fullPhrase=()=>mem.adv.phrase;
+const divBonus=()=>mem.adv.divBonus??30;/* Extra-Zeit für Divisionen im Adventskalender (s) */
+function board(){const rv=revealed();let li=0;
+  return '<div class="board" aria-label="Lösungsspruch">'+mem.adv.phrase.split(' ').map(w=>'<div class="word">'+[...w].map(c=>{
+    if(!isL(c))return `<span class="p">${c}</span>`;const i=li++;return rv.has(i)?`<span class="on">${c}</span>`:'<span></span>'}).join('')+'</div>').join('')+'</div>'}
+
+/* ---------- Helfer ---------- */
+const grp=n=>n>=10000?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '):String(n);
+const taskText=t=>`${grp(t.a)} ${t.op=='mul'?'·':':'} ${grp(t.b)}`;
+const solText=t=>t.op=='mul'?grp(t.ans):grp(t.q)+(t.r?' Rest '+t.r:'');
+const dig=n=>{const s=String(n),M=s.length;return s.split('').map((c,i)=>`<span class="d${M>4&&i>0&&(M-i)%3==0?' g':''}">${c}</span>`).join('')};
+const cells=(a,op,b)=>dig(a)+`<span class="o">${op}</span>`+dig(b)+'<span class="o">=</span>';
+const ts=s=>{s=Math.round(s);return s<60?s+' s':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' min'};
+const when=t=>{const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+const clk=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const stars=k=>`<span class="st" aria-label="${k} von 3 Sternen">${[0,1,2].map(i=>i<k?'<b>★</b>':'★').join('')}</span>`;
+const medals=(m,d)=>`<div class="medals">${d.map((x,i)=>`<div class="medal box${m[i]?' on':''}"><div class="s">★</div><b>${x[0]}</b><span class="meta">${x[1]}</span></div>`).join('')}</div>`;
+let tick=null,run=null;
+const stop=()=>{clearInterval(tick);tick=null};
+/* Tempo-Stufen: 3× hintereinander richtig und unter der Zielzeit → Ziele werden sportlicher (pro Rechenart).
+   5× hintereinander drüber → Ziele werden still wieder etwas lockerer, aber nie lockerer als bei der Einstufung. */
+let cheer=[];
+const CHEERS=['Du bist ja super motiviert – weiter so!','Wow, du wirst immer schneller! Deine Ziele wachsen mit.','Du bist richtig in Fahrt – weiter so!',
+  'Schneller und trotzdem richtig – genau so geht das!','Stark! Dein Rechentempo hat einen Gang hochgeschaltet.','Da staunt sogar Rentier Bruno – weiter so!'];
+function adapt(t,secs,tg,ok){const c=mem.cal;if(!c||!tg)return;const op=t.op,k=(c.run=c.run||{})[op]||(c.run[op]={hit:0,miss:0,imp:[]});
+  if(ok&&secs<=tg){k.hit++;k.miss=0;k.imp.push(Math.max(.5,(secs-OH)/units(t)));
+    if(k.hit>=3){const avg=k.imp.reduce((a,b)=>a+b,0)/k.imp.length,old=target(t);
+      c[op]=Math.max(c[op]*.85,Math.min(c[op]*.95,avg*1.05));c.lvl[op]=(c.lvl[op]||1)+1;k.hit=0;k.imp=[];
+      cheer.push({op,lvl:c.lvl[op],msg:CHEERS[R(0,CHEERS.length-1)],t,old,neu:target(t)})}}
+  else{k.hit=0;k.imp=[];k.miss++;if(k.miss>=5){c[op]=Math.min(c.base[op],c[op]*1.08);k.miss=0}}}
+const opName=op=>op=='mul'?'Multiplikation':'Division';
+function cheerHtml(){if(!cheer.length)return '';const h=cheer.map(c=>`<div class="cheer pop" role="status"><div class="cs">★</div><div>
+    <h2>Tempo-Stufe ${c.lvl} in ${opName(c.op)}!</h2><p class="lead">${c.msg}</p>
+    <p>Dreimal hintereinander schneller als dein Ziel – deshalb werden deine Zielzeiten jetzt ein bisschen sportlicher. ${c.neu<c.old?`Zum Beispiel ${taskText(c.t)}: neues Ziel <b>${ts(c.neu)}</b> statt ${ts(c.old)}.`:''}</p></div></div>`).join('');cheer=[];return h}
+
+function hint(t,v,r){
+  if(t.op=='mul'){if(String(v).length!=String(t.ans).length)return 'Die Stellenzahl passt nicht. Mach einen Überschlag.';
+    if(v%10!=t.ans%10)return 'Schau dir die letzte Ziffer an: Einer mal Einer.';return 'Fast! Prüf die Überträge beim Addieren.'}
+  if(v===t.q)return 'Das Ergebnis stimmt, aber der Rest nicht. Rechne die letzte Subtraktion nach.';
+  if(r>=t.b)return 'Der Rest muss kleiner sein als der Divisor.';
+  if(String(v).length!=String(t.q).length)return 'Die Stellenzahl stimmt nicht. Hast du eine Null im Ergebnis vergessen?';
+  return 'Nicht ganz. Mach die Probe: Ergebnis · Divisor + Rest.'}
+
+/* Karo-Rechenblatt: Apple Pencil (mit Handballen-Schutz), Finger oder Maus */
+let paper=null;
+function makePaper(host,onStart){
+  host.innerHTML=`<div class="tools" role="toolbar" aria-label="Stift-Werkzeuge">
+    <button type="button" class="tool" data-t="pen" aria-pressed="true">Stift</button>
+    <button type="button" class="tool" data-t="red" aria-pressed="false" style="color:var(--red)">Rot</button>
+    <button type="button" class="tool" data-t="erase" aria-pressed="false">Radierer</button>
+    <button type="button" class="tool" data-t="undo">Rückgängig</button>
+    <button type="button" class="tool" data-t="clear">Leeren</button></div>
+    <div class="paper"><canvas aria-label="Rechenblatt zum Schreiben mit dem Stift"></canvas></div>`;
+  const cv=host.querySelector('canvas'),ctx=cv.getContext('2d'),INK='#1a2440',RD='#d23a1b';
+  let S=[],cur=null,mode='pen',pen=false;
+  const wd=(m,pr)=>m=='erase'?26:(m=='red'?2.2:1.5)+(pr||.5)*2.4;
+  function seg(s,a,b){ctx.globalCompositeOperation=s.m=='erase'?'destination-out':'source-over';ctx.strokeStyle=ctx.fillStyle=s.m=='red'?RD:INK;ctx.lineCap='round';ctx.lineJoin='round';
+    if(!b){ctx.beginPath();ctx.arc(a[0],a[1],wd(s.m,a[2])/2,0,7);ctx.fill();return}
+    ctx.lineWidth=wd(s.m,b[2]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+  function redraw(){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();
+    S.forEach(s=>{seg(s,s.p[0]);for(let i=1;i<s.p.length;i++)seg(s,s.p[i-1],s.p[i])})}
+  function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);redraw()}
+  const ro=new ResizeObserver(size);ro.observe(cv);
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,e.pressure||.5]};
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType=='pen')pen=true;if(pen&&e.pointerType=='touch')return;
+    e.preventDefault();onStart&&onStart();try{cv.setPointerCapture(e.pointerId)}catch(x){}cur={m:mode,p:[pt(e)],id:e.pointerId};S.push(cur);seg(cur,cur.p[0])});
+  cv.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;e.preventDefault();
+    const ev=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const x of(ev.length?ev:[e])){const p=pt(x);seg(cur,cur.p[cur.p.length-1],p);cur.p.push(p)}});
+  const up=e=>{if(cur&&e.pointerId===cur.id)cur=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  host.querySelector('.tools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
+    if(t=='undo'){S.pop();redraw()}
+    else if(t=='clear'){if(!S.length)return;if(b.dataset.sure){S=[];redraw();delete b.dataset.sure;b.textContent='Leeren'}
+      else{b.dataset.sure=1;b.textContent='Wirklich leeren?';setTimeout(()=>{delete b.dataset.sure;b.textContent='Leeren'},2500)}}
+    else{mode=t;host.querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==t))}});
+  return{stop(){ro.disconnect()},
+    setMode(m){mode=m;host.querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==m))},
+    snap(){const pts=S.filter(s=>s.m!='erase').flatMap(s=>s.p);if(!pts.length)return null;
+      const W=cv.clientWidth,H=cv.clientHeight,m=24;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+      for(const p of pts){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+      x0=Math.floor(Math.max(0,x0-m)/32)*32;y0=Math.floor(Math.max(0,y0-m)/32)*32;x1=Math.min(W,x1+m);y1=Math.min(H,y1+m);
+      const bw=x1-x0,bh=y1-y0;if(bw<4||bh<4)return null;const sc=Math.min(1,640/bw),o=document.createElement('canvas');
+      o.width=Math.round(bw*sc);o.height=Math.round(bh*sc);const c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);
+      c.strokeStyle='rgba(46,104,170,.28)';c.lineWidth=1;
+      for(let x=0;x<bw;x+=32){c.beginPath();c.moveTo(Math.round(x*sc)+.5,0);c.lineTo(Math.round(x*sc)+.5,o.height);c.stroke()}
+      for(let y=0;y<bh;y+=32){c.beginPath();c.moveTo(0,Math.round(y*sc)+.5);c.lineTo(o.width,Math.round(y*sc)+.5);c.stroke()}
+      const d=cv.width/W;c.drawImage(cv,x0*d,y0*d,bw*d,bh*d,0,0,o.width,o.height);return o.toDataURL('image/jpeg',.6)}}}
+const killPaper=()=>{if(paper){paper.stop();paper=null}};
+
+/* Eine Aufgabe lösen – gemeinsam für Einstufung, Türchen und Stationen */
+function solve(o){stop();killPaper();const t=o.t,tg=o.target||0,ip=mem.ipad;let tries=0,shown=performance.now(),t0=ip?null:shown,stopAt=0,done=false,reveal=false,probeAt=0,paused=0,usedProbe=false;
+  let real=!ip;const go=()=>{real=true;const bb=document.getElementById('bub');if(bb)bb.remove();if(t0===null){t0=performance.now();const w=document.getElementById('wait');if(w)w.textContent=''}};
+  const el=()=>{const n=stopAt||performance.now();if(t0===null&&n-shown>20000)t0=shown+20000;return t0===null?0:Math.max(0,(n-t0-paused-(probeAt?n-probeAt:0))/1000)},hasRest=t.op=='div'&&(o.rest!==false||t.r);
+  app.innerHTML=`<section class="band run">
+    <div class="top"><div>${o.head}</div>
+      <div class="clockbox">${o.hideClock?'<p class="meta">Die Uhr läuft unauffällig mit.<br>Rechne in deinem normalen Tempo.</p>':'<div id="clk" class="clock">0:00</div>'}${ip?'<p class="meta" id="wait">Die Uhr startet, sobald du den Stift aufsetzt.</p>':''}</div></div>
+    <div class="task box" id="task">
+      ${o.story?`<p class="story">${o.story}</p><p class="meta" style="margin-top:14px">Das rechnest du schriftlich:</p>`:`<p class="meta">${ip?'Rechne auf dem Karoblatt, dann Ergebnis eingeben':'Abschreiben, auf Papier rechnen, Ergebnis eintippen'}</p>`}
+      <div class="cells" aria-label="${taskText(t)}">${cells(t.a,t.op=='mul'?'·':':',t.b)}</div>
+      ${tg?`<div class="tbar" id="tb"><div class="track"><div class="fill" id="fill"></div><div class="turbo" title="Turbo"></div></div><p class="meta" id="tbl">Zielzeit ${clk(tg)} · Turbo ab ${clk(tg*.8)}</p></div>`:''}
+      ${ip?'<div class="paperwrap" id="pw"></div>':''}
+      <form id="f" class="ans" autocomplete="off">
+        <label>${o.l1||'Ergebnis'}<input id="a1" class="act" inputmode="${ip?'none':'numeric'}" enterkeyhint="done" autocorrect="off" spellcheck="false"></label>
+        ${hasRest?`<label>${o.l2||'Rest'}<input id="a2" class="rest" inputmode="${ip?'none':'numeric'}" placeholder="0" autocorrect="off" spellcheck="false"></label>`:''}
+        ${t.op=='div'?'<button type="button" class="btn" id="probe" aria-pressed="false">Probe (Umkehraufgabe)</button>':''}
+        <button class="btn go" id="chk">Prüfen</button></form>
+      ${t.op=='div'?'<p class="meta" id="probehint" style="margin-top:8px">Rechnest du die Umkehraufgabe (Ergebnis · Divisor + Rest)? Dann tipp vorher auf „Probe“ – solange hält die Uhr an.</p>':''}
+      ${ip?`<div class="keys" id="keys">${[1,2,3,4,5,6,7,8,9,0].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="del" aria-label="Löschen">⌫</button></div>
+        <p class="meta" style="margin-top:8px">Ziffern antippen oder mit dem Pencil direkt ins Kästchen schreiben.${hasRest?' Fürs Rest-Kästchen erst darauf tippen.':''}</p>`:''}
+      <p id="fb" class="fb" role="status"></p></div>
+    ${o.tip?`<p class="tip">${o.tip}</p>`:''}
+    <button class="btn ghost" data-home>Abbrechen</button></section>`;
+  const fb=document.getElementById('fb'),a1=document.getElementById('a1'),a2=document.getElementById('a2');let act=a1;
+  if(ip){paper=makePaper(document.getElementById('pw'),go);
+    [a1,a2].filter(Boolean).forEach(x=>x.addEventListener('input',go));
+    [a1,a2].filter(Boolean).forEach(x=>x.addEventListener('focus',()=>{act=x;[a1,a2].filter(Boolean).forEach(y=>y.classList.toggle('act',y===x))}));
+    document.getElementById('keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;go();
+      act.value=b.dataset.k=='del'?act.value.slice(0,-1):(act.value+b.dataset.k).slice(0,9)})}
+  const upd=()=>{const e=el(),c=document.getElementById('clk');
+    if(!real&&!done&&!document.getElementById('bub')&&performance.now()-shown>15000){const pw=document.getElementById('pw');if(pw)pw.insertAdjacentHTML('beforeend','<div class="bubble pop" id="bub" role="alert">Leg jetzt los, sonst funktioniert die Messung nicht!</div>')}if(t0!==null){const w=document.getElementById('wait');if(w&&w.textContent)w.textContent=''}if(c)c.textContent=clk(o.clock?o.clock(e):e);
+    if(tg){const f=document.getElementById('fill'),tb=document.getElementById('tb');if(!f)return;f.style.width=Math.min(100,e/tg*100)+'%';
+      if(e>tg&&!tb.classList.contains('over')){tb.classList.add('over');document.getElementById('tbl').textContent='Zielzeit vorbei – kein Problem. Sorgfältig zu Ende rechnen!'}}};
+  tick=setInterval(upd,250);if(!ip)a1.focus();
+  const pb=document.getElementById('probe');
+  const probeOff=()=>{if(!probeAt)return;paused+=(stopAt||performance.now())-probeAt;probeAt=0;if(pb){pb.setAttribute('aria-pressed','false');pb.textContent='Probe (Umkehraufgabe)';pb.classList.remove('okb')}
+    const bb=document.getElementById('pbub');if(bb)bb.remove();if(paper)paper.setMode('pen');const c=document.getElementById('clk');if(c)c.style.opacity=''};
+  if(pb)pb.onclick=()=>{if(done)return;if(probeAt){probeOff();upd();return}
+    go();if(t0===null)t0=performance.now();probeAt=performance.now();usedProbe=true;pb.setAttribute('aria-pressed','true');pb.textContent='Probe fertig – weiter';pb.classList.add('okb');
+    if(paper)paper.setMode('red');const c=document.getElementById('clk');if(c)c.style.opacity='.45';
+    const host=document.getElementById('pw')||document.getElementById('fb');
+    const html='<div class="bubble ok pop" id="pbub" role="status">Super mit Umkehraufgabe!<small>Die Uhr ist angehalten. Rechne die Probe in Rot.</small></div>';
+    if(host.id=='pw')host.insertAdjacentHTML('beforeend',html);else{fb.className='fb ok';fb.innerHTML='Super mit Umkehraufgabe! Die Uhr ist angehalten, solange du die Probe rechnest.'}};
+  const end=ok=>{probeOff();stop();const img=paper?paper.snap():null;killPaper();logIt(t,el(),tg,ok,o.kind||'',usedProbe);o.onDone({ok,first:ok&&tries==0,secs:el(),tries,img,probe:usedProbe})};
+  document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();if(done)return;if(reveal){end(false);return}
+    const v=a1.value.replace(/[\s.]/g,'');if(!/^\d+$/.test(v)){fb.className='fb bad';fb.textContent='Bitte erst eine Zahl eingeben.';return}
+    const rv=a2?(a2.value.replace(/[\s.]/g,'')||'0'):'0';
+    const ok=t.op=='mul'?+v===t.ans:(+v===t.q&&+rv===t.r);
+    if(ok){stopAt=performance.now();probeOff();done=true;upd();fb.className='fb ok';fb.textContent=tries?'Richtig – Fehler gefunden, stark!':'Richtig!';
+      document.getElementById('task').classList.add('flash');setTimeout(()=>end(true),550);return}
+    tries++;fb.className='fb bad';const pen=o.onWrong?o.onWrong(tries):'';
+    if(tries==1){fb.textContent=hint(t,+v,+rv)+pen;if(!ip)a1.select()}
+    else{stopAt=performance.now();reveal=true;fb.textContent='Richtig wäre: '+solText(t)+'. Vergleich das mit deiner Rechnung.'+pen;document.getElementById('chk').textContent='Weiter'}
+    upd()});
+  scrollTo(0,0)}
+
+/* ---------- Einstufung ---------- */
+function calibrate(after){stop();killPaper();
+  app.innerHTML=`<section class="band run"><p class="meta">Einstufung</p><h2>Wie schnell rechnest du gerade?</h2>
+    <p class="lead">Bevor die Uhr Ziele setzt, finden wir heraus, wie lange du im Moment brauchst. Dafür gibt es zwei Beispielaufgaben aus dem Einstieg: eine Mal-Aufgabe (zweistellig mal zweistellig) und eine Geteilt-Aufgabe (durch eine einstellige Zahl).</p>
+    <p class="lead">Rechne so wie immer – nicht hetzen, nicht trödeln. Die Uhr läuft unsichtbar mit${mem.ipad?' und startet, sobald du den Stift aufsetzt':''}. Danach bekommt jede Aufgabe eine persönliche <b>Zielzeit</b>, die zu deinem Tempo passt. Wenn du schneller wirst, stufst du dich einfach neu ein.</p>
+    <label class="chk"><input type="checkbox" id="cip" ${mem.ipad?'checked':''}> Auf dem iPad rechnen (Karoblatt für den Apple Pencil)</label>
+    <p class="meta">Wichtig: Einstufung und Training im selben Medium machen – auf dem iPad rechnet man anders schnell als im Heft.</p>
+    <div class="acts"><button class="btn go" id="cgo">Beispielaufgaben starten</button><button class="btn ghost" data-home>Später</button></div></section>`;
+  document.getElementById('cip').onchange=e=>{mem.ipad=e.target.checked;save()};
+  document.getElementById('cgo').onclick=()=>{
+    const tm=mul(dg(2,3),dg(2,3)),td=div(R(3,9),dg(3,2),0);const out={};
+    solve({t:tm,kind:'Einstufung',hideClock:true,head:'<p class="meta">Einstufung · Beispielaufgabe 1 von 2</p><h2>Mal-Aufgabe</h2>',onDone:r=>{out.m=r;
+      solve({t:td,kind:'Einstufung',hideClock:true,head:'<p class="meta">Einstufung · Beispielaufgabe 2 von 2</p><h2>Geteilt-Aufgabe</h2>',onDone:r2=>{out.d=r2;
+        const cl=x=>Math.min(40,Math.max(1.5,x));const per=(r,t)=>cl((r.secs-OH)/units(t));
+        mem.cal={v:2,lvl:{mul:1,div:1},mul:per(out.m,tm),div:per(out.d,td),ms:Math.round(out.m.secs),ds:Math.round(out.d.secs),date:new Date().toLocaleDateString('de-DE'),ipad:!!mem.ipad};
+        mem.cal.base={mul:mem.cal.mul,div:mem.cal.div};cheer=[];save();calResult(tm,td,out,after)}})}})}}
+function calResult(tm,td,out,after){
+  const ex=[['Türchen 1',DOORS[0][0]],['Türchen 12',DOORS[11][0]],['Türchen 24',DOORS[23][0]]];
+  app.innerHTML=`<section class="band run res"><p class="meta">Einstufung fertig</p><h2>Deine Zielzeiten stehen</h2>
+    <div class="box"><table class="stack"><thead><tr><th>Beispielaufgabe</th><th>Deine Zeit</th><th>Ergebnis</th></tr></thead><tbody>
+      <tr><td>${taskText(tm)}</td><td class="n">${ts(out.m.secs)}</td><td>${out.m.ok?'✓ richtig':'✗ (Zeit zählt trotzdem)'}</td></tr>
+      <tr><td>${taskText(td)}</td><td class="n">${ts(out.d.secs)}</td><td>${out.d.ok?'✓ richtig':'✗ (Zeit zählt trotzdem)'}</td></tr></tbody></table></div>
+    <div class="box"><h3>So sehen deine Ziele jetzt aus</h3><p class="meta">Größere Aufgaben bekommen mehr Zeit – berechnet aus deinem eigenen Tempo.</p>
+      <table class="stack"><thead><tr><th>Aufgabe</th><th>Rechnung</th><th>Zielzeit</th><th>Turbo</th></tr></thead><tbody>
+      ${ex.map(([n,t])=>`<tr><td>${n}</td><td>${taskText(t)}</td><td class="n">${ts(target(t))}</td><td class="n">${ts(target(t)*.8)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="lead" style="margin-top:16px">Die Zielzeit ist dein normales Tempo – die schaffst du. Der Turbo ist für Tage, an denen es richtig gut läuft.</p>
+    <div class="acts"><button class="btn go" id="cnext">${after?'Weiter':'Zur Übersicht'}</button></div></section>`;
+  document.getElementById('cnext').onclick=()=>after?after():home()}
+const needCal=f=>mem.cal&&mem.cal.v==2?f():calibrate(f);
+
+/* ---------- Elternbereich: Passwortschutz (kindersicher, keine echte Verschlüsselung) ---------- */
+let unlocked=false,pOpen=false;
+const pwHash=p=>{let a=0x811c9dc5,b=0x1234567;for(const c of 'rechenlauf:'+p){const k=c.charCodeAt(0);a=Math.imul(a^k,16777619)>>>0;b=Math.imul(b^k,2246822519)>>>0}return a.toString(16)+'-'+b.toString(16)};
+function lockBox(){
+  if(!mem.pw)return `<div class="box"><h3>Passwort für den Elternbereich festlegen</h3>
+    <p class="meta">Hier stehen Spruch, Einstellungen und Zeiten. Leg ein Passwort fest, das Ella nicht kennt (mindestens 4 Zeichen).</p>
+    <div class="field"><input id="pw1" type="password" placeholder="Passwort" autocomplete="new-password"><input id="pw2" type="password" placeholder="Wiederholen" autocomplete="new-password"><button class="btn go" id="pwset">Festlegen</button></div>
+    <p class="meta" id="pwm" role="status"></p></div>`;
+  return `<div class="box"><h3>Elternbereich ist gesperrt</h3>
+    <form class="field" id="pwf" autocomplete="off"><input id="pwin" type="password" placeholder="Passwort" autocomplete="current-password"><button class="btn go">Öffnen</button></form>
+    <p class="meta" id="pwm" role="status"></p>
+    <p class="meta"><button class="btn ghost" id="pwlost" style="min-height:32px;padding:0">Passwort vergessen?</button></p></div>`}
+function wireLock(){if(unlocked)return;const m=document.getElementById('pwm');
+  const set=document.getElementById('pwset');
+  if(set)set.onclick=()=>{const a=document.getElementById('pw1').value,b=document.getElementById('pw2').value;
+    if(a.length<4){m.textContent='Mindestens 4 Zeichen.';return}if(a!==b){m.textContent='Die beiden Eingaben stimmen nicht überein.';return}
+    mem.pw=pwHash(a);save();unlocked=true;pOpen=true;home()};
+  const f=document.getElementById('pwf');
+  if(f)f.onsubmit=e=>{e.preventDefault();const i=document.getElementById('pwin');
+    if(pwHash(i.value)===mem.pw){unlocked=true;pOpen=true;home()}else{m.textContent='Falsches Passwort.';i.value='';i.focus()}};
+  const lost=document.getElementById('pwlost');
+  if(lost)lost.onclick=()=>{if(lost.dataset.sure){mem=fresh();mem.ipad=detIpad();save();unlocked=false;pOpen=true;home()}
+    else{lost.dataset.sure=1;m.textContent='Ohne Passwort lässt sich der Elternbereich nur öffnen, indem ALLES gelöscht wird: Passwort, Spruch, Einstufung, Türchen, Sterne und Protokoll. Dafür jetzt noch einmal auf den Knopf tippen.';lost.textContent='Ja, alles löschen und Passwort neu festlegen'}}}
+
+/* ---------- Übersicht ---------- */
+function home(){stop();killPaper();run=null;
+  const got=L.reduce((s,l)=>s+(st(l.id).stars||0),0),nx=nextDoor(),sol=mem.adv.solved;
+  const aStars=Object.values(sol).reduce((s,x)=>s+(x.stars||0),0),nSol=Object.keys(sol).length;
+  const lg=mem.log||[],since=Date.now()-14*864e5,rec=lg.filter(x=>x.at>=since&&x.k!='Einstufung');
+  const sumOp=op=>{const a=rec.filter(x=>x.op==op);if(!a.length)return '<p class="meta">Noch keine Aufgaben.</p>';
+    const avg=a.reduce((s,x)=>s+x.secs,0)/a.length,wt=a.filter(x=>x.tg),pct=wt.length?Math.round(wt.reduce((s,x)=>s+x.secs/x.tg,0)/wt.length*100):null;
+    return `<p>${a.length} Aufgaben · Ø ${ts(avg)}${pct!=null?` · Ø ${pct} % der Zielzeit`:''} · ${Math.round(a.filter(x=>x.ok).length/a.length*100)} % richtig</p>`};
+  const avgT=l=>{let s=0;for(let i=0;i<12;i++)s+=target(l.gen(i));return s/12};
+  const card=l=>{const s=st(l.id),o=open(l);
+    return `<li class="lv${s.done?' done':''}${o?'':' lock'}"><span class="badge">${l.no}</span><div class="box">
+      <div class="h"><h3>${l.name}</h3>${stars(s.stars||0)}</div>
+      <p class="ex">${l.track=='boss'?'5 Aufgaben, zum Schluss eine Riesen-Division':'z. B. '+taskText(l.gen(0))}</p>
+      <p class="meta">${s.best?'Bestzeit '+ts(s.best):'Noch nicht gelaufen'} · ${l.n} Aufgaben${mem.cal?' · Zielzeit ca. '+ts(avgT(l))+' pro Aufgabe':''}</p>
+      ${o?`<div class="acts"><button class="btn go" data-go="${l.id}">Los</button><button class="btn" data-sheet="${l.id}">Arbeitsblatt</button></div>`
+        :`<p class="meta">Wird frei, sobald ${l.req.map(id=>lvLabel(byId[id])).join(' und ')} geschafft ist.</p>`}</div></li>`};
+  const door=n=>{const s=sol[n],lk=!doorOpen(n);const ch=chunk(n).map(i=>letters()[i]).join('');
+    return `<button class="door${s?' solved':''}${lk?' lock':''}${n==nx?' today':''}" data-door="${n}" ${lk?'disabled aria-disabled="true"':''} aria-label="Türchen ${n}${s?', gelöst':lk?', noch zu':''}">
+      ${s?`<small>${n}</small>${ch||'★'}`:lk?`<span class="lt">${n}</span>`:n}</button>`};
+  const calCard=!(mem.cal&&mem.cal.v==2)?`<div class="cal box need"><div><h2>Zuerst: Einstufung</h2><p>Zwei Beispielaufgaben, etwa drei Minuten. Daraus berechnet der Trainer für jede Aufgabe eine Zielzeit, die zu deinem Tempo passt – nicht zu irgendwem sonst.</p></div><button class="btn go" data-cal>Einstufung starten</button></div>`
+    :`<p class="meta"><b>Tempo-Stufe: Mal ${mem.cal.lvl.mul}, Geteilt ${mem.cal.lvl.div}.</b> Dreimal hintereinander schneller als die Zielzeit bringt die nächste Stufe. Eingestuft am ${mem.cal.date}.</p>`;
+  app.innerHTML=`<header class="band wrap"><h1>Rechenlauf</h1>
+    <p class="lead">Schriftlich rechnen, schneller werden, ohne Fehler. Aufgabe ins Karoheft abschreiben, auf Papier rechnen, nur das Ergebnis hier eintippen. Du läufst gegen niemanden außer gegen dein eigenes Tempo.</p>
+    <nav class="nav"><a href="#advent">Adventskalender</a><a href="#stationen">Trainingsstationen</a></nav></header>
+  <section class="band wrap" style="padding-top:0">
+    ${calCard}
+    <div class="sec" id="advent"><h2>Ein-Tages-Adventskalender im Nordpol-Postamt</h2>
+      <p class="lead">Bei Frau Frost, Elfe Nuri, Bäckerelf Pim und Rentier Bruno ist vor Weihnachten jede Menge los. Heute öffnest du alle 24 Türchen an einem Tag! Hinter jedem wartet eine Rechenaufgabe aus dem Postamt, und jede gelöste Aufgabe verrät einen Buchstaben. Zusammen ergeben sie einen geheimen Spruch.</p>
+      ${board()}
+      <p class="meta">${nSol} von 24 Türchen gelöst · ${aStars} von 72 Sternen${nSol?' · Rechenzeit bisher '+ts(advTotal()):''}${nSol==24?' · <b>Alle Türchen geschafft!</b>':''}</p>
+      ${nx<=24?`<div class="acts"><button class="btn go" data-door="${nx}">${nSol?'Weiter mit Türchen '+nx:'Mit Türchen 1 beginnen'}</button></div>`:''}
+      <div class="doors" style="margin-top:14px">${ORDER.map(door).join('')}</div>
+      <p class="meta" style="margin-top:12px">Die Türchen gehen der Reihe nach auf: Jedes gelöste Türchen öffnet das nächste, und die Aufgaben werden langsam schwieriger. Nach Türchen 6, 12 und 18 gibt es eine kurze Pause. Sterne pro Türchen: <b>Sorgfalt</b> (beim ersten Versuch richtig), <b>Zielzeit</b> und <b>Turbo</b>.</p></div>
+    <div class="sec" id="stationen"><h2>Trainingsstationen</h2>
+      <p class="meta">${got} von ${L.length*3} Sternen. Pro Lauf: <b>Sorgfalt</b> (alles beim ersten Versuch richtig), <b>Rekord</b> (schneller als die eigene Bestzeit), <b>Zielzeit</b> (Runde in deiner persönlichen Zielzeit). Geschafft ist eine Station, wenn höchstens eine Aufgabe falsch war.</p>
+      <div class="warm box"><div><h2>Aufwärmen: 1×1-Sprint</h2>
+        <p>60 Sekunden, so viele Einmaleins-Aufgaben wie möglich. Das Einmaleins ist der Motor beim schriftlichen Rechnen.</p>
+        <p class="meta">${mem.sprint.best?'Rekord: '+mem.sprint.best+' richtige':'Noch kein Rekord'}</p></div>
+        <button class="btn go" data-sprint>Sprint starten</button></div>
+      <div class="tracks">
+        <div><h2><span class="sym dot">·</span>Multiplikation</h2><ol class="path">${L.filter(l=>l.track=='mul').map(card).join('')}</ol></div>
+        <div><h2><span class="sym">:</span>Division</h2><ol class="path">${L.filter(l=>l.track=='div').map(card).join('')}</ol></div></div>
+      <ol class="path boss">${card(byId.boss)}</ol></div>
+    <details id="par" ${pOpen?'open':''}><summary>Für Eltern${mem.pw&&!unlocked?' (gesperrt)':''}</summary>${!unlocked?lockBox():`<div class="box">
+      <div class="acts" style="margin:0;justify-content:space-between;align-items:center"><span class="meta">Elternbereich ist offen. Er sperrt sich wieder, sobald eine Aufgabe startet oder die Seite neu geladen wird.</span><button class="btn" id="plock">Jetzt sperren</button></div>
+      <div><h3>Eigener Lösungsspruch</h3><p class="meta">Der aktuelle Spruch hat ${letters().length} Buchstaben und bleibt hier verborgen. Ideal sind genau 24 Buchstaben – dann bringt jedes Türchen einen. Tipp: Ein Hinweis auf eine Überraschung („DEIN GESCHENK LIEGT IM …“) motiviert enorm.</p>
+        <div class="field"><input id="ph" maxlength="80" placeholder="Neuer Spruch (wird nicht angezeigt)" autocomplete="off"><button class="btn" id="phs">Speichern</button></div><p class="meta" id="phm" role="status"></p></div>
+      <label class="chk"><input type="checkbox" id="adall" ${mem.adv.all?'checked':''}> Türchen in beliebiger Reihenfolge öffnen (sonst der Reihe nach)</label>
+      <label class="chk">Extra-Zeit für Divisionen im Adventskalender:
+        <select id="dvb" style="font:inherit;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
+        ${[0,15,30,45,60,90].map(v=>`<option value="${v}" ${v==divBonus()?'selected':''}>${v?'+ '+v+' s':'keine'}</option>`).join('')}</select></label>
+      <label class="chk"><input type="checkbox" id="all" ${mem.all?'checked':''}> Alle Trainingsstationen freischalten</label>
+      <label class="chk"><input type="checkbox" id="ipd" ${mem.ipad?'checked':''}> Auf dem iPad rechnen (Karoblatt für den Apple Pencil, Ziffernfeld statt Tastatur)</label>
+      ${mem.cal&&!!mem.cal.ipad!==!!mem.ipad?'<p class="meta" style="color:var(--warn)">Die letzte Einstufung wurde im anderen Medium gemacht. Für passende Zielzeiten bitte neu einstufen.</p>':''}
+      <div><h3>Zeiten-Protokoll</h3><p class="meta">Jede gerechnete Aufgabe mit Zeit und Zielzeit. Zusammenfassung der letzten 14 Tage:</p>
+        <div class="sum"><div><b>Multiplikation</b>${sumOp('mul')}</div><div><b>Division</b>${sumOp('div')}</div></div>
+        ${lg.length?`<div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Wann</th><th>Wo</th><th>Aufgabe</th><th>Zeit</th><th>Ziel</th><th>Richtig</th></tr></thead><tbody>
+          ${lg.slice(-25).reverse().map(x=>`<tr><td>${when(x.at)}</td><td>${x.k}</td><td>${x.task}</td><td class="n">${ts(x.secs)}</td><td class="n">${x.tg?ts(x.tg):'–'}</td><td>${x.ok?'✓':'✗'}${x.pr?' · Probe':''}</td></tr>`).join('')}</tbody></table></div>
+          <div class="acts"><button class="btn" id="cplog">Ganzes Protokoll kopieren</button></div><p class="meta" id="cplm" role="status"></p>`:''}</div>
+      <p class="meta">Zielzeit = Anzahl der Rechenschritte einer Aufgabe × das persönliche Tempo aus der Einstufung. Turbo = 80 % der Zielzeit. Tempo-Stufen: Drei Aufgaben einer Rechenart hintereinander richtig und unter der Zielzeit machen die Ziele 5–15 % sportlicher, mit Glückwunsch. Fünf Aufgaben hintereinander über der Zielzeit lockern sie still um 8 %, aber nie über den Wert der Einstufung hinaus. In den Stationen kosten Fehler Zeit (15 s beim ersten Fehlversuch, 30 s wenn die Lösung gezeigt wird), im Adventskalender läuft nur die Uhr weiter. Alles bleibt nur in diesem Browser gespeichert.</p>
+      <div class="acts" style="margin-top:0"><button class="btn" data-cal>Einstufung wiederholen</button><button class="btn" id="reset">Alles zurücksetzen</button></div><p class="meta" style="margin:0">„Alles zurücksetzen“ löscht Einstufung, Tempo-Stufen, Türchen, Sterne, Bestzeiten, Rechenwege und Protokoll. Der eigene Spruch und die iPad-Einstellung bleiben. Ideal nach dem Ausprobieren, bevor Ella startet. Das Passwort bleibt.</p>
+      <div><h3>Fortschritt umziehen</h3><p class="meta">Für den Wechsel auf ein anderes Gerät oder in die Rechenlauf-App: hier exportieren, dort im Elternbereich importieren. Mitgenommen werden Einstufung, Tempo-Stufen, Türchen, Sterne, Bestzeiten, Protokoll, Spruch und Passwort – nur die Rechenweg-Bilder nicht.</p>
+        <div class="acts" style="margin-top:0"><button class="btn" id="exp">Exportieren</button><button class="btn" id="imp">Importieren …</button></div>
+        <textarea id="xio" hidden rows="4" style="width:100%;margin-top:10px;font:13px/1.4 Menlo,monospace;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea>
+        <div class="acts" id="impgo" hidden style="margin-top:8px"><button class="btn go" id="impok">Stand übernehmen</button></div>
+        <p class="meta" id="xm" role="status"></p></div>
+      <div><h3>Passwort ändern</h3><div class="field"><input id="np1" type="password" placeholder="Neues Passwort" autocomplete="new-password"><input id="np2" type="password" placeholder="Wiederholen" autocomplete="new-password"><button class="btn" id="npsave">Ändern</button></div><p class="meta" id="npm" role="status"></p></div></div>`}</details>
+  </section>`;
+  document.getElementById('par').addEventListener('toggle',e=>{pOpen=e.target.open});
+  wireLock();if(!unlocked)return;
+  document.getElementById('plock').onclick=()=>{unlocked=false;home()};
+  document.getElementById('npsave').onclick=()=>{const a=document.getElementById('np1').value,b=document.getElementById('np2').value,m=document.getElementById('npm');
+    if(a.length<4){m.textContent='Mindestens 4 Zeichen.';return}if(a!==b){m.textContent='Die beiden Eingaben stimmen nicht überein.';return}
+    mem.pw=pwHash(a);save();document.getElementById('np1').value=document.getElementById('np2').value='';m.textContent='Passwort geändert.'};
+  const xio=document.getElementById('xio'),xm=document.getElementById('xm'),impgo=document.getElementById('impgo');
+  document.getElementById('exp').onclick=()=>{const c=JSON.parse(JSON.stringify(mem));Object.values(c.adv.solved||{}).forEach(v=>delete v.img);
+    const code='RECHENLAUF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(c))));xio.hidden=false;xio.readOnly=true;xio.value=code;impgo.hidden=true;xio.select();
+    navigator.clipboard.writeText(code).then(()=>xm.textContent='Kopiert! Jetzt auf dem anderen Gerät bzw. in der App unter „Für Eltern“ → „Importieren“ einfügen.',
+      ()=>xm.textContent='Automatisches Kopieren ging nicht – bitte den markierten Text oben selbst kopieren.')};
+  document.getElementById('imp').onclick=()=>{xio.hidden=false;xio.readOnly=false;xio.value='';impgo.hidden=false;xio.placeholder='Exportierten Text hier einfügen (beginnt mit RECHENLAUF1:)';xio.focus();xm.textContent=''};
+  const ok=document.getElementById('impok');
+  ok.onclick=()=>{let o;try{const v=xio.value.trim();if(!v.startsWith('RECHENLAUF1:'))throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(12)))));if(!o||!o.adv)throw 0}
+    catch(e){xm.textContent='Das sieht nicht nach einem Rechenlauf-Export aus. Bitte den ganzen Text einfügen.';return}
+    if(!ok.dataset.sure){ok.dataset.sure=1;ok.textContent='Wirklich? Der Stand hier wird ersetzt – nochmal tippen';return}
+    mem=Object.assign(fresh(),o);mem.adv=Object.assign(fresh().adv,o.adv);if(mem.ipad===null)mem.ipad=detIpad();save();pOpen=true;home()};
+  document.getElementById('all').onchange=e=>{mem.all=e.target.checked;save();home()};
+  document.getElementById('ipd').onchange=e=>{mem.ipad=e.target.checked;save();home()};
+  const cpl=document.getElementById('cplog');if(cpl)cpl.onclick=()=>{const txt='Datum\tWo\tAufgabe\tZeit (s)\tZielzeit (s)\tRichtig\n'+mem.log.map(x=>[when(x.at),x.k,x.task,x.secs,x.tg||'',x.ok?'ja':'nein'].join('\t')).join('\n');
+    const m=document.getElementById('cplm');navigator.clipboard.writeText(txt).then(()=>m.textContent='Kopiert – lässt sich direkt in Numbers oder Excel einfügen.',()=>m.textContent='Kopieren ging hier nicht.')};
+  document.getElementById('dvb').onchange=e=>{mem.adv.divBonus=+e.target.value;save()};
+  document.getElementById('adall').onchange=e=>{mem.adv.all=e.target.checked;save();home()};
+  document.getElementById('phs').onclick=()=>{const v=document.getElementById('ph').value.trim().toUpperCase().replace(/\s+/g,' '),m=document.getElementById('phm');
+    const n=[...v].filter(isL).length;if(!n){m.textContent='Bitte mindestens einen Buchstaben eingeben.';return}
+    mem.adv.phrase=v;save();document.getElementById('ph').value='';
+    m.textContent=`Gespeichert: ${n} Buchstaben – `+(n==24?'perfekt, ein Buchstabe pro Türchen.':n<24?`${24-n} Türchen bringen einen Stern statt eines Buchstabens.`:'manche Türchen bringen zwei Buchstaben.');
+    setTimeout(home,1600)};
+  const rs=document.getElementById('reset');
+  rs.onclick=()=>{if(rs.dataset.sure){const ph=mem.adv.phrase,ip=mem.ipad;const pw=mem.pw;mem=fresh();mem.adv.phrase=ph;mem.ipad=ip;mem.pw=pw;cheer=[];save();home()}else{rs.dataset.sure=1;rs.textContent='Wirklich alles löschen? Nochmal klicken'}}}
+
+/* ---------- Türchen ---------- */
+function openDoor(n){const s=mem.adv.solved[n];if(s){doorDone(n,s,false);return}if(!doorOpen(n)){home();return}
+  const [t,unit,story]=DOORS[n-1];const base=target(t),tg=base+(t.op=='div'?divBonus():0);
+  solve({t,kind:'Türchen '+n,target:tg,story:story.replace('{a}','<b>'+grp(t.a)+'</b>').replace('{b}','<b>'+grp(t.b)+'</b>'),
+    head:`<p class="meta">Adventskalender</p><h2>Türchen ${n}</h2>`,l1:unit,l2:'übrig',rest:false,
+    onDone:r=>{const m=[r.first,r.ok&&r.secs<=tg,r.ok&&r.secs<=tg*.8];
+      const rec={secs:Math.round(r.secs),target:tg,ok:r.ok,stars:m.filter(Boolean).length,m,at:Date.now(),img:r.img||undefined,probe:!!r.probe};mem.adv.solved[n]=rec;adapt(t,r.secs,base,r.ok);save();doorDone(n,rec,true)}})}
+function doorDone(n,s,fresh){const [t]=DOORS[n-1],ch=chunk(n).map(i=>letters()[i]).join('');const m=s.m||[0,0,0];
+  const msg=!s.ok?'Diesmal hat es mit der Lösung gezeigt geklappt. Den Buchstaben bekommst du trotzdem!'
+    :s.secs<=s.target*.8?'Turbo! Deutlich schneller als deine Zielzeit.':s.secs<=s.target?'In der Zielzeit – genau dein Tempo.':`${ts(s.secs-s.target)} über der Zielzeit. Hauptsache richtig – Tempo kommt mit Übung.`;
+  const chh=fresh?cheerHtml():'',nx=nextDoor(),done=nx>24;
+  const PAUSE={6:'Ein Viertel geschafft!',12:'Halbzeit!',18:'Drei Viertel geschafft!'};
+  const pause=fresh&&!done&&PAUSE[n]?`<div class="cheer pop" role="status"><div class="cs">‖</div><div><h2>${PAUSE[n]} Zeit für eine kurze Pause</h2>
+    <p>Aufstehen, strecken, einen Schluck trinken – ein paar Minuten reichen. Danach geht es mit Türchen ${nx} weiter. Die Uhr läuft erst wieder, wenn du den Stift aufsetzt.</p></div></div>`:'';
+  const fin=fresh&&done?`<div class="cheer pop" role="status" style="display:block;text-align:center"><h2>Alle 24 Türchen geschafft!</h2>
+    <p class="lead" style="margin:8px auto">${Object.keys(mem.adv.solved).length} Aufgaben, ${ts(advTotal())} reine Rechenzeit. Dein geheimer Spruch lautet:</p>
+    <p class="big" style="font-size:clamp(28px,6vw,48px);line-height:1.15">${fullPhrase()}</p></div>`:'';
+  app.innerHTML=`<section class="band run res" style="text-align:center">${fin}${chh}${pause}<p class="meta">Türchen ${n} · ${taskText(t)} = ${solText(t)}</p>
+    <h2>${ch?(ch.length>1?'Deine Buchstaben':'Dein Buchstabe'):'Ein Stern für dich'}</h2>
+    <div class="letter${fresh?' pop':''}">${ch||'★'}</div>
+    <p class="lead" style="margin:0 auto">${ts(s.secs)} gerechnet · Zielzeit ${ts(s.target)}. ${msg}</p>
+    ${s.probe?'<p class="lead" style="margin:6px auto 0;color:var(--ok);font-weight:700">Mit Probe gerechnet – so machen es Profis!</p>':''}
+    ${medals(m,[['Sorgfalt','beim ersten Versuch richtig'],['Zielzeit','in deinem Tempo'],['Turbo','unter 80 % der Zielzeit']])}
+    ${s.img?`<h3 style="margin-top:8px">Dein Rechenweg</h3><img class="way" src="${s.img}" alt="Rechenweg zu Türchen ${n}">`:''}
+    <div style="display:flex;justify-content:center">${board()}</div>
+    <div class="acts" style="justify-content:center">${!done?`<button class="btn go" data-door="${nx}">Weiter zu Türchen ${nx}</button>`:''}<button class="btn${done?' go':''}" data-home>Zum Kalender</button></div></section>`;scrollTo(0,0)}
+
+/* ---------- Stationen-Lauf ---------- */
+function start(id){const l=byId[id];run={l,tasks:Array.from({length:l.n},(_,i)=>l.gen(i)),i:0,done:0,pen:0,res:[]};step()}
+function step(){const {l,tasks,i}=run,t=tasks[i];
+  solve({t,kind:lvLabel(l),target:target(t),tip:l.tip,clock:e=>run.done+run.pen+e,
+    head:`<p class="meta">${lvLabel(l)} · ${l.name}</p><div class="dots">${tasks.map((_,k)=>`<span class="${k<i?(run.res[k].ok?'ok':'bad'):k==i?'now':''}"></span>`).join('')}</div><p class="meta" style="margin-top:6px">Aufgabe ${i+1} von ${tasks.length} · Uhr zeigt die ganze Runde</p>`,
+    onWrong:k=>{const p=k==1?15:30;run.pen+=p;return ` (+${p} s)`},
+    onDone:r=>{adapt(t,r.secs,target(t),r.ok);run.done+=r.secs;run.res.push({t,ok:r.ok,first:r.first,secs:r.secs,tg:target(t),img:r.img});run.i++;run.i>=tasks.length?finish():step()}})}
+function spark(h,lower,fmt){if(!h||h.length<2)return '<p class="meta">Ab dem zweiten Lauf siehst du hier deine Kurve.</p>';
+  const a=h.slice(-12),mx=Math.max(...a),mn=Math.min(...a),W=320,H=90,p=12;
+  const x=i=>p+i*(W-2*p)/(a.length-1),y=v=>mx==mn?H/2:p+(lower?v-mn:mx-v)/(mx-mn)*(H-2*p);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf der letzten Läufe"><polyline points="${a.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i==a.length-1?5:3.5}" fill="${i==a.length-1?'var(--red)':'var(--blue)'}"/>`).join('')}</svg>
+    <p class="meta">Letzte ${a.length} Läufe, oben = besser. Zuletzt ${fmt(a[a.length-1])}, bester Wert ${fmt(lower?mn:mx)}.</p>`}
+function finish(){stop();const {l,res}=run,n=res.length,good=res.filter(r=>r.ok).length,T=run.done+run.pen,TG=res.reduce((s,r)=>s+r.tg,0);
+  const s=mem.lv[l.id]||(mem.lv[l.id]={}),prev=s.best||0,valid=good>=n-1;
+  const m=[res.every(r=>r.first),valid&&(!prev||T<prev),valid&&TG>0&&T<=TG];
+  if(valid){if(!prev||T<prev)s.best=T;s.done=true}
+  s.stars=Math.max(s.stars||0,m.filter(Boolean).length);(s.hist=s.hist||[]).push(Math.round(T));if(s.hist.length>20)s.hist.shift();save();
+  const msg=!valid?`Diesmal waren ${n-good} Aufgaben falsch. Genauigkeit geht vor Tempo – nochmal in Ruhe?`
+    :!prev?'Erste Bestzeit gesetzt! Ab jetzt läufst du gegen dich selbst.'
+    :T<prev?`Neuer Rekord! ${Math.round(prev-T)} Sekunden schneller als deine bisherige Bestzeit.`
+    :T-prev<prev*.1?`Ganz knapp! Nur ${Math.round(T-prev)} Sekunden fehlen bis zum Rekord (${ts(prev)}).`
+    :`Deine Bestzeit bleibt ${ts(prev)}. Der nächste Lauf kann sie knacken.`;
+  const nx=L.find(x=>x.req.includes(l.id)&&open(x));
+  app.innerHTML=`<section class="band run res">${cheerHtml()}<p class="meta">${lvLabel(l)} · ${l.name}</p>
+    <div class="big">${ts(T)}</div><p class="lead">${msg}</p>
+    <p class="meta">${good} von ${n} richtig · Zielzeit der Runde ${ts(TG)}${run.pen?` · davon ${run.pen} s Strafzeit`:''}</p>
+    ${medals(m,[['Sorgfalt','alles beim ersten Versuch richtig'],['Rekord','schneller als vorher'],['Zielzeit',`Runde unter ${ts(TG)}`]])}
+    <div class="acts"><button class="btn go" data-go="${l.id}">Nochmal</button>${nx?`<button class="btn" data-go="${nx.id}">Weiter: ${nx.name}</button>`:''}<button class="btn ghost" data-home>Übersicht</button></div>
+    <div class="box"><h3>Deine Aufgaben</h3><table class="stack"><thead><tr><th>Aufgabe</th><th>Lösung</th><th>Zeit</th><th>Ziel</th><th>Ergebnis</th></tr></thead><tbody>
+      ${res.map(r=>`<tr><td>${taskText(r.t)}</td><td>${solText(r.t)}</td><td class="n">${ts(r.secs)}</td><td class="n">${ts(r.tg)}</td><td>${r.first?'✓ sofort':r.ok?'✓ nach Korrektur':'✗ Lösung gezeigt'}</td></tr>`).join('')}</tbody></table></div>
+    ${res.some(r=>r.img)?`<div class="box"><h3>Deine Rechenwege</h3><div class="gal">${res.filter(r=>r.img).map(r=>`<figure><img src="${r.img}" alt="Rechenweg zu ${taskText(r.t)}"><figcaption>${taskText(r.t)} · ${ts(r.secs)} ${r.ok?'✓':'✗'}</figcaption></figure>`).join('')}</div></div>`:''}
+    <div class="box spark"><h3>Deine Zeiten bisher</h3>${spark(s.hist,true,ts)}</div></section>`;scrollTo(0,0)}
+
+/* ---------- 1×1-Sprint ---------- */
+function fact(){const a=R(3,9),b=R(2,9);return Math.random()<.35?{a:a*b,op:':',b:a,ans:b}:{a,op:'·',b,ans:a*b}}
+function sprint(){stop();killPaper();let n=0,miss=0,cur=fact();const end=performance.now()+60000;
+  app.innerHTML=`<section class="band run"><div class="top"><div><p class="meta">Aufwärmen</p><h2>1×1-Sprint</h2></div>
+    <div class="clockbox"><div id="clk" class="clock">1:00</div><div class="meta"><span id="sc">0</span> richtig</div></div></div>
+    <div class="task box"><div class="cells" id="q"></div>
+      <form id="f" class="ans" autocomplete="off"><label>Antwort<input id="a1" inputmode="numeric"></label></form><p id="fb" class="fb" role="status"></p></div>
+    <p class="tip">Einfach tippen: Eine richtige Antwort springt sofort zur nächsten Aufgabe. Richtwert für 60 Sekunden: 20 ist gut, 30 ist richtig stark.</p>
+    <button class="btn ghost" data-home>Abbrechen</button></section>`;
+  const q=document.getElementById('q'),inp=document.getElementById('a1'),fb=document.getElementById('fb'),sc=document.getElementById('sc'),c=document.getElementById('clk');
+  const show=()=>{q.innerHTML=cells(cur.a,cur.op,cur.b);q.setAttribute('aria-label',`${cur.a} ${cur.op} ${cur.b}`)};show();inp.focus();
+  inp.addEventListener('input',()=>{if(inp.value.trim()===String(cur.ans)){n++;sc.textContent=n;fb.textContent='';cur=fact();show();inp.value=''}});
+  document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();if(inp.value.trim()&&inp.value.trim()!==String(cur.ans)){miss++;fb.className='fb bad';fb.textContent='Nochmal!';inp.select()}});
+  tick=setInterval(()=>{const left=(end-performance.now())/1000;c.textContent=clk(Math.max(0,Math.ceil(left)));if(left<=0){stop();sprintEnd(n,miss)}},100);scrollTo(0,0)}
+function sprintEnd(n,miss){const s=mem.sprint,prev=s.best;if(n>s.best)s.best=n;s.hist.push(n);if(s.hist.length>20)s.hist.shift();save();
+  app.innerHTML=`<section class="band run res"><p class="meta">Aufwärmen · 1×1-Sprint</p><div class="big">${n} richtig</div>
+    <p class="lead">${!prev?'Erster Rekord gesetzt!':n>prev?`Neuer Rekord! ${n-prev} mehr als vorher.`:n==prev?'Genau dein Rekord – Gleichstand!':`Rekord bleibt ${prev}. Warm bist du jetzt trotzdem.`}</p>
+    <p class="meta">${miss?miss+' Fehlversuche':'Kein einziger Fehlversuch'}</p>
+    <div class="acts"><button class="btn go" data-sprint>Nochmal</button><button class="btn" data-home>Zur Übersicht</button></div>
+    <div class="box spark"><h3>Deine Sprints bisher</h3>${spark(s.hist,false,v=>v+' richtige')}</div></section>`}
+
+/* ---------- Arbeitsblatt ---------- */
+function sheet(id){stop();killPaper();const l=byId[id],tk=Array.from({length:8},(_,i)=>l.gen(i));
+  app.innerHTML=`<section class="band run"><p class="meta">Arbeitsblatt · ${lvLabel(l)}</p><h2>${l.name}</h2>
+    <ol class="sheet" id="sh">${tk.map(t=>`<li>${taskText(t)} = <span class="sol">${solText(t)}</span></li>`).join('')}</ol>
+    <div class="acts"><button class="btn" id="sol">Lösungen zeigen</button><button class="btn" data-sheet="${id}">Neue Aufgaben</button><button class="btn" id="cp">Als Text kopieren</button><button class="btn ghost" data-home>Übersicht</button></div>
+    <p class="meta" id="cpm">Zum Abschreiben ins Heft oder für Tage ohne Bildschirm. Jedes Mal neue Zahlen.</p></section>`;
+  const sb=document.getElementById('sol'),sh=document.getElementById('sh');
+  sb.onclick=()=>{sh.classList.toggle('show');sb.textContent=sh.classList.contains('show')?'Lösungen verstecken':'Lösungen zeigen'};
+  document.getElementById('cp').onclick=()=>{const txt=l.name+'\n\n'+tk.map((t,i)=>`${i+1}) ${taskText(t)} =`).join('\n')+'\n\nLösungen:\n'+tk.map((t,i)=>`${i+1}) ${solText(t)}`).join('\n');
+    const m=document.getElementById('cpm');navigator.clipboard.writeText(txt).then(()=>m.textContent='Kopiert – jetzt z. B. in Pages oder Notizen einfügen.',()=>m.textContent='Kopieren ging hier nicht. Markiere die Aufgaben einfach von Hand.')};scrollTo(0,0)}
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.go||d.door||d.sheet||'sprint' in d||'cal' in d){unlocked=false;pOpen=false}
+  if(d.go)needCal(()=>start(d.go));else if(d.door)needCal(()=>openDoor(+d.door));else if(d.sheet)sheet(d.sheet);
+  else if('sprint' in d)sprint();else if('cal' in d)calibrate(null);else if('home' in d)home()});
+home();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
